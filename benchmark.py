@@ -1,6 +1,5 @@
 import csv
 import time
-import psutil
 import resource  # Dùng trên Linux / WSL để đo Peak RAM chuẩn xác
 import torch
 from jiwer import wer
