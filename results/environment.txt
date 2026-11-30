@@ -1,0 +1,16 @@
+Python 3.14.4
+Description:	Ubuntu 26.04.1 LTS
+CPU(s):                                  4
+Model name:                              AMD Ryzen 5 150 with Radeon Graphics
+Hypervisor vendor:                       VMware
+               total        used        free      shared  buff/cache   available
+Mem:           7.2Gi       2.0Gi       1.8Gi        19Mi       3.6Gi       5.2Gi
+Swap:          3.8Gi       948Ki       3.8Gi
+av                 18.1.1
+ctranslate2        4.8.5
+faster-whisper     1.2.1
+jiwer              4.0.0
+openai-whisper     20250625
+torch              2.15.0+cpu
+torchaudio         2.11.1+cpu
+torchvision        0.29.2+cpu

@@ -1,0 +1,7 @@
+Run,Model,Size,Compute,Threads,Audio,Load_Sec,Transcribe_Sec,Peak_RAM_MB,WER,CER
+1,faster-whisper,small,float32,4,zeroth_subset.wav,1.71,68.43,1478.0,0.3069,0.0998
+1,whisper,small,float32,4,zeroth_subset.wav,29.24,218.22,1866.1,0.3069,0.0998
+2,faster-whisper,small,float32,4,zeroth_subset.wav,1.54,75.28,1477.9,0.3069,0.0998
+2,whisper,small,float32,4,zeroth_subset.wav,2.63,211.0,1878.1,0.3069,0.0998
+3,faster-whisper,small,float32,4,zeroth_subset.wav,1.54,64.05,1478.2,0.3069,0.0998
+3,whisper,small,float32,4,zeroth_subset.wav,2.4,213.88,1862.5,0.3069,0.0998
