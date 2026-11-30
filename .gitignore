@@ -229,3 +229,4 @@ __pycache__/
 *.pth
 /results/local/
 
+data/audio/*.wav
