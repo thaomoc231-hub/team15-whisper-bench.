@@ -1,3 +1,3 @@
 Model,Size,Compute,Threads,N,Load_Sec,Transcribe_Sec,Transcribe_SD,Peak_RAM_MB,RAM_SD,WER,CER
-faster-whisper,small,float32,4,3,1.54,69.25,5.66,1478.0,0.2,0.3069,0.0998
-whisper,small,float32,4,3,2.51,214.37,3.63,1868.9,8.2,0.3069,0.0998
+faster-whisper,small,float32,4,3,1.5,51.95,0.24,1403.0,4.1,0.2916,0.0977
+whisper,small,float32,4,3,2.21,176.82,7.6,1697.0,0.1,0.2941,0.097

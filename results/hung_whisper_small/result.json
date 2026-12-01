@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "status": "complete",
+  "engine": "whisper",
+  "created_utc": "2026-11-30T12:49:22.025903+00:00",
+  "audio_seconds": 248.020625,
+  "settings": {
+    "integration_version": "0.2.0",
+    "engine": "whisper",
+    "model_path": "/home/nguyen-thi-hue/.cache/whisper/small.pt",
+    "audio_path": "/home/nguyen-thi-hue/team15-whisper-bench./data/audio/zeroth_subset.wav",
+    "language": "ko",
+    "threads": 4,
+    "beam_size": 5,
+    "device": "cpu",
+    "precision": "float32",
+    "temperature": 0.0,
+    "condition_on_previous_text": false,
+    "task": "transcribe",
+    "audio_sha256": "604396a6a53cbec02aca0c9f5f121784da33c712dfd6b10cfbc569bd811786fd",
+    "model_sha256": "9ecf779972d90ba49c06d968637d720dd632c55bbf19d441fb42bf17a411e794"
+  },
+  "outputs": {
+    "transcript.txt": {
+      "path": "transcript.txt",
+      "sha256": "f7b8012bade040183ed2336e847ed7e8ba003ac5efda28869d6f649471c19421",
+      "bytes": 3455
+    },
+    "subtitles.srt": {
+      "path": "subtitles.srt",
+      "sha256": "6c6c560527a14630b5681f526739efd78f42af35a8b049626dc035c26d886563",
+      "bytes": 4465
+    },
+    "segments.json": {
+      "path": "segments.json",
+      "sha256": "3ea284400e60f15870f017ab2007e56a1dbb5f8f4f131b4d1e1c574920a2527e",
+      "bytes": 6317
+    }
+  }
+}
