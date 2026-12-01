@@ -16,7 +16,7 @@ def run_whisper(audio, size, threads):
     model = whisper.load_model(size, device="cpu")
     load = time.perf_counter() - t0
     t1 = time.perf_counter()
-    result = model.transcribe(audio, language="ko", fp16=False, beam_size=5)
+    result = model.transcribe(audio, language="ko", fp16=False, beam_size=5, temperature=0.0, condition_on_previous_text=False)
     return result["text"], load, time.perf_counter() - t1
 
 
@@ -26,7 +26,7 @@ def run_faster(audio, size, threads, compute):
     model = WhisperModel(size, device="cpu", compute_type=compute, cpu_threads=threads)
     load = time.perf_counter() - t0
     t1 = time.perf_counter()
-    segments, _ = model.transcribe(audio, language="ko", beam_size=5)
+    segments, _ = model.transcribe(audio, language="ko", beam_size=5, temperature=0.0, condition_on_previous_text=False)
     text = " ".join(s.text for s in segments)
     return text, load, time.perf_counter() - t1
 
