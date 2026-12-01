@@ -53,6 +53,7 @@ def main():
     hyp_n = normalize(hyp)
     wer, cer = jiwer.wer(ref, hyp_n), jiwer.cer(ref, hyp_n)
 
+    os.makedirs("results/hyp", exist_ok=True)
     with open(f"results/hyp/{a.model}_{a.size}_run{a.run}.txt", "w", encoding="utf-8") as f:
         f.write(hyp)
 

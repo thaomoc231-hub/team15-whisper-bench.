@@ -1,5 +1,6 @@
 """Ghép ~4 phút từ tập test của Zeroth-Korean (CC BY 4.0) thành 1 file WAV + ground truth."""
 import io
+import os
 import numpy as np
 import soundfile as sf
 from datasets import load_dataset, Audio
@@ -26,6 +27,7 @@ for i, ex in enumerate(ds):
     if total >= TARGET_SECONDS:
         break
 
+os.makedirs("data/audio", exist_ok=True)
 sf.write("data/audio/zeroth_subset.wav", np.concatenate(chunks), SR, subtype="PCM_16")
 with open("data/ground_truth.txt", "w", encoding="utf-8") as f:
     f.write("\n".join(lines) + "\n")
