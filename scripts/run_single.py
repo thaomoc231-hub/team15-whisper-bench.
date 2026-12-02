@@ -54,7 +54,7 @@ def main():
     wer, cer = jiwer.wer(ref, hyp_n), jiwer.cer(ref, hyp_n)
 
     os.makedirs("results/hyp", exist_ok=True)
-    with open(f"results/hyp/{a.model}_{a.size}_run{a.run}.txt", "w", encoding="utf-8") as f:
+    with open(f"results/hyp/{a.model}_{a.size}_{a.compute}_run{a.run}.txt", "w", encoding="utf-8") as f:
         f.write(hyp)
 
     row = [a.run, a.model, a.size, a.compute, a.threads, os.path.basename(a.audio),
