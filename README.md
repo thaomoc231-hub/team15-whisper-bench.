@@ -33,7 +33,7 @@ Whisper와 faster-whisper 중 어느 쪽이 적합한지 비교한 자료는 부
 |---|---|---|
 | 처리 시간 (초) | **51.95 ± 0.24** | 176.82 ± 7.6 |
 | 최대 RAM (MB) | **1403.0 ± 4.1** | 1697.0 ± 0.1 |
-| 모델 로드 시간 (초) | 1.50 | 2.21 |
+| 모델 로드 시간 (초) | 1.53 ± 0.06 | 2.21 ± 0.03 |
 | WER | 0.2916 | 0.2941 |
 | CER | 0.0977 | 0.0970 |
 
@@ -41,6 +41,24 @@ Whisper와 faster-whisper 중 어느 쪽이 적합한지 비교한 자료는 부
   오디오 길이(248초) 대비 처리 시간은 faster-whisper 약 0.21배, Whisper 약 0.71배입니다.
 - 두 도구의 WER·CER 차이(WER 0.25%p)는 매우 작아, 이 데이터에서는 **인식 품질이 비슷하다**고 해석합니다.
   오디오가 1개뿐이므로 어느 쪽이 더 정확하다고 결론짓지는 않습니다.
+
+### 추가 실험: faster-whisper int8
+
+faster-whisper의 int8 설정을 추가로 측정한 결과는 다음과 같습니다.
+
+| 항목 | faster-whisper int8 |
+|---|---:|
+| 처리 시간 (초) | 130.06 ± 1.8 |
+| 최대 RAM (MB) | 655.7 ± 0.3 |
+| 모델 로드 시간 (초) | 3.76 ± 3.91 |
+| WER | 0.2941 |
+| CER | 0.0963 |
+
+- fp32와 비교했을 때 최대 RAM 사용량은 약 53.3% 감소했지만, 처리 시간은 약 2.5배 길었습니다.
+- WER은 0.2916에서 0.2941로, CER은 0.0977에서 0.0963으로 나타났습니다. 따라서 이 실험만으로 인식 정확도가 개선되거나 저하되었다고 단정할 수 없습니다.
+- int8은 faster-whisper의 추가 실험이며, Whisper와의 직접적인 정밀도 비교는 아닙니다.
+- int8의 모델 로드 시간은 실행 간 편차가 크므로 해석에 주의해야 합니다.
+
 - 공개 자료의 "최대 약 4배 빠름"은 특정 CPU(i7-12700K)에서 측정된 값이며, 이 프로젝트의 환경
   (VMware 가상 머신, AMD Ryzen 5 150, 4스레드)에서는 약 3.4배였습니다.
 - 원본 측정 파일: [`results/results.csv`](results/results.csv),
@@ -136,21 +154,24 @@ python3 scripts/prepare_zeroth_subset.py
 Zeroth-Korean 테스트셋의 앞부분 22문장을 이어 붙여 `data/audio/zeroth_subset.wav`(16 kHz, mono)와
 `data/ground_truth.txt`를 만듭니다. WAV 파일은 용량 때문에 Git에 올리지 않고 위 스크립트로 다시 만듭니다.
 
+
 ### 6.2 모델 미리 받기 (측정 시간에 다운로드가 섞이지 않도록)
 
 ```bash
 python3 -c "import whisper; whisper.load_model('small')"
 python3 -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='float32')"
+python3 -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"
 ```
 
 ### 6.3 측정 실행
 
-다른 프로그램을 모두 닫고, 두 도구를 번갈아 3회 실행합니다.
+다른 프로그램을 모두 닫고, 세 가지 설정을 번갈아 3회 실행합니다.
 
 ```bash
 for r in 1 2 3; do
-  python3 scripts/run_single.py --model faster-whisper --size small --threads 4 --run $r
-  python3 scripts/run_single.py --model whisper --size small --threads 4 --run $r
+  python3 scripts/run_single.py --model faster-whisper --size small --compute float32 --threads 4 --run $r
+  python3 scripts/run_single.py --model whisper --size small --compute float32 --threads 4 --run $r
+  python3 scripts/run_single.py --model faster-whisper --size small --compute int8 --threads 4 --run $r
 done
 python3 scripts/summarize.py
 ```
@@ -205,7 +226,7 @@ PYTHONPATH=src python3 -m subtitle_bench verify results/hung_whisper_small
 
 - 가상 머신에서 측정했습니다. 실제 PC(물리 머신)에서는 값이 달라질 수 있습니다.
 - 오디오는 **낭독 음성 1개(약 248초)** 입니다. 실제 강의 영상이 아니며, 화자·잡음·말 속도가 다양한 경우는 다루지 못했습니다.
-- small 모델, fp32, 4스레드 조건만 측정했습니다. (int8, 다른 모델 크기는 향후 과제)
+- small 모델, CPU 4스레드 환경에서 Whisper fp32와 faster-whisper fp32 및 int8만 측정했습니다. 다른 모델 크기와 GPU 환경은 다루지 않았습니다.
 - 반복 횟수는 3회입니다. 일부 값(Whisper 처리 시간)은 편차가 있습니다.
 - 정답 문장은 숫자를 한글로 표기하고 띄어쓰기가 다르기 때문에 WER이 높게 나옵니다.
   이 영향은 두 도구에 동일하게 적용되며, 띄어쓰기의 영향을 덜 받는 CER을 함께 보고합니다.
@@ -247,7 +268,7 @@ Zeroth-Korean: Lucas Jo (Atlas Guide Inc.), Wonkyum Lee (Gridspace Inc.).
 
 ## 11. 향후 계획 (Future work)
 
-- faster-whisper의 `int8` 정밀도와 다른 모델 크기(base, medium) 측정
+- 다른 모델 크기(base, medium) 측정
 - 서로 다른 화자·잡음 조건의 오디오를 추가하고 실제 강의 영상으로 확장
 - `subtitle_bench`에서 faster-whisper도 지원하도록 통합
 - Docker 실행 환경
