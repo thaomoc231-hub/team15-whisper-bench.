@@ -9,9 +9,8 @@ Whisper와 faster-whisper의 처리 시간, 최대 RAM, WER, CER을 같은 조�
 ## 1. 목적과 범위
 
 - 목적: GPU 없는 Linux CPU 환경에서 두 도구를 같은 입력·같은 설정으로 비교하여 도구 선택의 근거를 제공한다.
-- 범위: 한국어 음성 1개, small 모델, fp32, CPU 4스레드.
-- 제외: GPU, int8, 다른 모델 크기, 모델 다운로드 시간, FFmpeg 음성 추출 시간.
-
+- 범위: 한국어 음성 1개, small 모델, CPU 4스레드 환경에서 Whisper fp32, faster-whisper fp32 및 faster-whisper int8을 비교한다.
+- 제외: GPU, 다른 모델 크기, 모델 다운로드 시간, FFmpeg 음성 추출 시간.
 ---
 
 ## 2. 고정 설정
@@ -22,7 +21,7 @@ Whisper와 faster-whisper의 처리 시간, 최대 RAM, WER, CER을 같은 조�
 |---|---|---|
 | 모델 크기 | small | base는 한국어 인식률이 낮아 점검용으로만 사용 |
 | 장치 | CPU | GPU 사용 안 함 |
-| 정밀도 | fp32 | faster-whisper는 `compute_type="float32"`, Whisper는 `fp16=False` |
+| 정밀도 | fp32 / int8 | Whisper는 fp32만 측정하고, faster-whisper는 fp32와 int8을 각각 측정한다. |
 | 스레드 수 | 4 | Whisper는 `torch.set_num_threads(4)`, faster-whisper는 `cpu_threads=4` |
 | 언어 | ko | 자동 감지를 쓰지 않는다 |
 | beam_size | 5 | 두 도구 모두 명시 |
@@ -58,15 +57,12 @@ Whisper와 faster-whisper의 처리 시간, 최대 RAM, WER, CER을 같은 조�
 | `Transcribe_Sec` | `transcribe` 호출에 걸린 시간 (`perf_counter`) |
 
 - Whisper의 `Transcribe_Sec`에는 오디오 읽기와 디코딩이 포함된다.
+
+계약서에서는 프로세스 전체 시간(Python 시작, import, 모델 로드, 인식, 해시 계산, 출력 기록)을 측정하도록 제안했으나, 본 프로젝트에서는 모델 로드 시간(`Load_Sec`)과 음성 인식 시간(`Transcribe_Sec`)을 구분하여 측정했다. 따라서 본 보고서의 처리 시간은 전체 프로세스 실행 시간이 아닌 음성 인식 단계의 시간이며, 이 측정 범위의 차이를 고려하여 결과를 해석한다.
 - faster-whisper는 결과가 제너레이터로 반환되므로, 모든 구간을 끝까지 순회하는 시간까지 `Transcribe_Sec`에 포함한다.
   (순회하지 않으면 실제 인식이 일어나지 않아 시간이 과소 측정된다.)
 - 제외: Python 시작과 `import` 시간, 모델 다운로드, FFmpeg 음성 추출, WER 계산.
-- 요약에서 `Load_Sec`은 첫 번째 실행을 뺀 평균을 쓴다. 첫 실행에서 모델 가중치를 내려받는 경우가 있기 때문이다.
-  (모델을 미리 받아 두면 영향이 없다.)
-
-`[확인 필요]` 계약서는 **프로세스 전체 시간**(Python 시작, import, 모델 로드, 인식, 해시 계산, 출력 기록)을 측정 경계로 제안한다.
-현재 측정은 프로세스 내부에서 구간을 나누어 재므로 정의가 다르다. 팀이 어느 쪽을 최종 기준으로 삼을지 합의하고,
-달라질 경우 두 도구 모두 같은 방식으로 다시 측정해야 한다.
+- 요약에서 `Load_Sec`은 Run 0을 제외한 모든 실행의 평균과 표준편차를 사용한다. `Load_N`은 실제 계산에 사용한 실행 횟수를 나타낸다.
 
 ### 4.2 최대 RAM
 
@@ -121,8 +117,8 @@ PYTHONPATH=src python3 -m subtitle_bench doctor > results/environment_doctor.jso
 | 파일 | 내용 |
 |---|---|
 | `results/results.csv` | 실행마다 한 줄: `Run, Model, Size, Compute, Threads, Audio, Load_Sec, Transcribe_Sec, Peak_RAM_MB, WER, CER` |
-| `results/summary.csv` | 도구별 평균과 표준편차 (`N`, `Transcribe_SD`, `RAM_SD` 포함) |
-| `results/hyp/` | 각 실행의 인식 결과 텍스트 (`<모델>_<크기>_run<번호>.txt`) |
+| `results/summary.csv` | 도구별 평균과 표준편차 (`N`, `Load_N`, `Load_SD`, `Transcribe_SD`, `RAM_SD` 포함) |
+| `results/hyp/` | 각 실행의 인식 결과 텍스트 (`<모델>_<크기>_<정밀도>_run<번호>.txt`) |
 | `results/environment_doctor.json` | CPU, OS, 패키지 버전 등 환경 정보 |
 | `results/hung_whisper_small/` | `subtitle_bench`로 처리한 교차 검증 결과 |
 | `results/archive_default_decoding/` | 기본 디코딩 설정으로 측정한 이전 결과 |
@@ -139,16 +135,19 @@ PYTHONPATH=src python3 -m subtitle_bench doctor > results/environment_doctor.jso
   `condition_on_previous_text=False`에 맞춰 다시 측정했다. 두 측정은 같은 폴더 구조로 보관한다.
 
 ### 7.1 최종 결과와 이전 결과 비교
+최종 fp32 비교에서 faster-whisper는 Whisper보다 처리 시간이 짧고 최대 RAM 사용량도 적었다. 추가로 faster-whisper의 int8을 측정한 결과, fp32보다 최대 RAM 사용량은 약 53.3% 감소했지만 처리 시간은 약 2.5배 길었다. WER과 CER은 두 정밀도 사이에 큰 차이가 없었다.
 
-| 구분 | 도구 | 처리 시간(초) | 최대 RAM(MB) | WER | CER |
-|---|---|---|---|---|---|
-| 최종(계약서 설정) | faster-whisper | 51.95 ± 0.24 | 1403.0 ± 4.1 | 0.2916 | 0.0977 |
-| 최종(계약서 설정) | Whisper | 176.82 ± 7.6 | 1697.0 ± 0.1 | 0.2941 | 0.0970 |
-| 이전(기본 설정) | faster-whisper | 69.25 ± 5.66 | 1478.0 ± 0.2 | 0.3069 | 0.0998 |
-| 이전(기본 설정) | Whisper | 214.37 ± 3.63 | 1868.9 ± 8.2 | 0.3069 | 0.0998 |
+| 구분 | 도구 | 정밀도 | 처리 시간(초) | 최대 RAM(MB) | WER | CER |
+|---|---|---|---|---|---|---|
+| 최종(계약서 설정) | faster-whisper | fp32 | 51.95 ± 0.24 | 1403.0 ± 4.1 | 0.2916 | 0.0977 |
+| 최종(계약서 설정) | Whisper | fp32 | 176.82 ± 7.6 | 1697.0 ± 0.1 | 0.2941 | 0.0970 |
+| 추가 실험 | faster-whisper | int8 | 130.06 ± 1.8 | 655.7 ± 0.3 | 0.2941 | 0.0963 |
+| 이전(기본 설정) | faster-whisper | fp32 | 69.25 ± 5.66 | 1478.0 ± 0.2 | 0.3069 | 0.0998 |
+| 이전(기본 설정) | Whisper | fp32 | 214.37 ± 3.63 | 1868.9 ± 8.2 | 0.3069 | 0.0998 |
 
-두 측정에서 faster-whisper가 더 빠르고 RAM을 적게 쓰는 경향은 같다. 다만 두 측정 사이의 절대 시간 차이의 원인
-(디코딩 설정 때문인지, 그 시점의 시스템 부하 때문인지)은 확인하지 못했다. 보고서에는 **최종 결과**를 사용한다.
+int8은 faster-whisper의 추가 실험이며, Whisper와의 직접적인 정밀도 비교는 아니다. 따라서 최종 fp32 비교와 int8 추가 실험을 구분하여 제시한다.
+
+최종 설정과 이전 기본 설정을 비교했을 때 faster-whisper가 더 빠르고 RAM을 적게 사용하는 경향은 동일했다. 다만 두 측정 사이의 절대 시간 차이가 디코딩 설정 때문인지, 측정 당시의 시스템 부하 때문인지는 확인하지 못했다. 보고서에는 최종 결과를 사용한다.
 
 ---
 
@@ -156,7 +155,7 @@ PYTHONPATH=src python3 -m subtitle_bench doctor > results/environment_doctor.jso
 
 - 가상 머신(VMware)에서 측정했다. 물리 머신에서는 값이 달라질 수 있다.
 - 오디오 1개(약 248초)의 낭독 음성이다. 실제 강의 영상은 아니다.
-- small 모델, fp32, 4스레드만 측정했다.
+- small 모델, CPU 4스레드 환경에서 Whisper fp32와 faster-whisper fp32 및 int8만 측정했다.
 - 3회 반복이므로 표준편차는 참고용이다. (Whisper 처리 시간은 실행 간 편차가 비교적 크다.)
 - 두 도구의 WER 차이(0.25%p)는 이 데이터 규모에서 의미 있는 차이로 보지 않는다.
 - 계약서의 시간 측정 경계(4.1)와 현재 측정 방식이 다르다.

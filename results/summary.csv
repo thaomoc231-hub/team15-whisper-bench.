@@ -1,4 +1,4 @@
-Model,Size,Compute,Threads,N,Load_Sec,Transcribe_Sec,Transcribe_SD,Peak_RAM_MB,RAM_SD,WER,CER
-faster-whisper,small,float32,4,3,1.5,51.95,0.24,1403.0,4.1,0.2916,0.0977
-whisper,small,float32,4,3,2.21,176.82,7.6,1697.0,0.1,0.2941,0.097
-faster-whisper,small,int8,4,3,1.5,130.06,1.8,655.7,0.3,0.2941,0.0963
+Model,Size,Compute,Threads,N,Load_N,Load_Sec,Load_SD,Transcribe_Sec,Transcribe_SD,Peak_RAM_MB,RAM_SD,WER,CER
+faster-whisper,small,float32,4,3,3,1.53,0.06,51.95,0.24,1403.0,4.1,0.2916,0.0977
+whisper,small,float32,4,3,3,2.21,0.03,176.82,7.6,1697.0,0.1,0.2941,0.097
+faster-whisper,small,int8,4,3,3,3.76,3.91,130.06,1.8,655.7,0.3,0.2941,0.0963
