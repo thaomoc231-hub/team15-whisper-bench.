@@ -273,3 +273,27 @@ Zeroth-Korean: Lucas Jo (Atlas Guide Inc.), Wonkyum Lee (Gridspace Inc.).
 - `subtitle_bench`에서 faster-whisper도 지원하도록 통합
 - Docker 실행 환경
 - 물리 머신에서의 재측정
+
+---
+
+## Web UI 실행 (Streamlit Demo)
+CLI 환경뿐만 아니라 웹 브라우저에서 강의 영상(`.mp4`)이나 음성을 업로드하고 자막(`.srt`) 생성 및 성능 비교 결과를 시각적으로 확인할 수 있습니다.
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+## Docker 실행 환경
+다른 PC나 서버에서도 동일한 Linux + FFmpeg + Python 환경을 즉시 재현할 수 있습니다.
+
+```bash
+git clone [https://github.com/lequanghung2003/team15-whisper-bench..git](https://github.com/lequanghung2003/team15-whisper-bench..git)
+cd team15-whisper-bench.
+
+# 1. Docker 이미지 빌드 (이미지 이름에는 마침표 제외)
+docker build -t team15-whisper-bench .
+
+# 2. Web UI 컨테이너 실행
+docker run --rm -p 8501:8501 team15-whisper-bench streamlit run app.py --server.address=0.0.0.0
+```
