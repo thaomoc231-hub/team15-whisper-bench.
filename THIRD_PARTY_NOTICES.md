@@ -1,22 +1,25 @@
-# Third-Party Sources and Licenses
+# Third-Party Notices and Licenses
 
-This document covers the dependencies and sample asset used by Hung's FFmpeg and CPU Whisper component.
+This repository (`team15-whisper-bench`) is licensed under the **MIT License**.
+Below is the list of third-party open-source software libraries and datasets used in this project:
 
-| Component | Purpose | License / Source |
-|---|---|---|
-| Whisper | Speech recognition | MIT — https://github.com/openai/whisper |
-| FFmpeg | Audio extraction and conversion | LGPL/GPL, depending on the build — https://ffmpeg.org/legal.html |
-| PyTorch | Runtime used by Whisper | BSD-style — https://github.com/pytorch/pytorch/blob/main/LICENSE |
+1. **OpenAI Whisper** (`openai-whisper==20250625`)
+   - License: MIT License
+   - Source: https://github.com/openai/whisper
 
-The integration scripts use the upstream speech recognition implementation. Model weights are not included in this handoff.
+2. **faster-whisper** (`faster-whisper==1.2.1`)
+   - License: MIT License
+   - Source: https://github.com/SYSTRAN/faster-whisper
 
-The sample `jfk.flac` comes from the `tests/` directory of the official Whisper repository. The complete OpenAI MIT notice is retained in `examples/sample/WHISPER_LICENSE.txt`. The sample's source URL and SHA-256 hash are recorded in `examples/sample/source.json`.
+3. **FFmpeg**
+   - License: LGPL v2.1+ / GPL v2+
+   - Source: https://ffmpeg.org/
 
-Retain the applicable third-party licenses and notices when redistributing dependencies or assets. Run `ffmpeg -version` to inspect the installed build and its configuration. Transitive dependencies can be recorded in an environment lock file after installation.
+4. **jiwer**
+   - License: Apache-2.0 License
+   - Source: https://github.com/jitsi/jiwer
 
-The repository's MIT license in `LICENSE` applies to the integration code. Third-party components remain subject to their respective licenses.
-
-## Reference
-
-Radford et al., *Robust Speech Recognition via Large-Scale Weak Supervision*, ICML 2023.  
-https://proceedings.mlr.press/v202/radford23a.html
+5. **Zeroth-Korean Speech Corpus**
+   - License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+   - Source: https://github.com/goodatlas/zeroth
+   - Attribution: Used as the Korean speech evaluation dataset for CPU benchmark experiments.
