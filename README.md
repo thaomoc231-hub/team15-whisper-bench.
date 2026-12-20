@@ -297,3 +297,11 @@ docker build -t team15-whisper-bench .
 # 2. Web UI 컨테이너 실행
 docker run --rm -p 8501:8501 team15-whisper-bench streamlit run app.py --server.address=0.0.0.0
 ```
+
+## Docker
+The Docker image uses Python 3.12 (torch 2.15.0+cpu is not available for Python 3.10).
+
+    docker build -t team15-whisper-bench .
+    docker run --rm -p 8501:8501 team15-whisper-bench streamlit run app.py --server.address=0.0.0.0
+
+Verified: image build, 13 unit tests inside the container, and Streamlit web UI.

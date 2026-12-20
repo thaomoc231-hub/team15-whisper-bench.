@@ -1,4 +1,4 @@
-FROM python:3.10-slim-bookworm
+FROM python:3.12-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -18,6 +18,6 @@ RUN pip install --upgrade pip && \
 COPY . .
 
 RUN pip install --no-deps -e .
-RUN pytest -q
+RUN python -m unittest discover -s tests -v
 
 CMD ["python", "benchmark.py", "--help"]

@@ -7,3 +7,4 @@ jiwer==4.0.0
 datasets==5.2.0
 soundfile==0.14.0
 streamlit>=1.35.0
+psutil==7.1.2
